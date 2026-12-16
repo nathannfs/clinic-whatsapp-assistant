@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador · Assistente da Clínica Aurora</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f5c55'/%3E%3Cpath d='M18 40a14 14 0 0 1 28 0' fill='none' stroke='%23f4f1ea' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='40' r='4' fill='%23f2c06b'/%3E%3Cpath d='M32 14v6M14 22l4 4M50 22l-4 4' stroke='%23f2c06b' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #f4f1ea;
+    --paper-2: #ebe6db;
+    --ink: #1b2827;
+    --ink-soft: #4d5b59;
+    --teal: #0f5c55;
+    --teal-deep: #0a4540;
+    --sun: #f2c06b;
+    --night: #121c1b;
+    --night-2: #1a2726;
+    --night-line: #2b3b39;
+    --mint: #8fd8c8;
+    --night-text: #d6e2df;
+    --night-soft: #9fb3af;
+    --coral: #f19a83;
+    --radius: 22px;
+    --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 15px/1.5 var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 8% -10%, #fff8e6 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 110%, #dfece7 0%, transparent 55%),
+      var(--paper);
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell {
+    min-height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(16px, 2.5vw, 32px);
+    padding: clamp(16px, 3vw, 40px);
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+  header.top {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px 32px;
+    padding-bottom: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .mark {
+    width: 46px; height: 46px; border-radius: 14px; background: var(--teal);
+    display: grid; place-items: center; box-shadow: 0 10px 24px -12px rgba(15, 92, 85, .7);
+  }
+  .mark svg { width: 30px; height: 30px; }
+  .mark .rays { transform-origin: 32px 40px; animation: rise 3.6s var(--ease-out) infinite alternate; }
+  @keyframes rise { from { transform: translateY(3px) scale(.92); opacity: .7; } to { transform: none; opacity: 1; } }
+  h1 {
+    margin: 0;
+    font: 500 clamp(26px, 3.4vw, 38px)/1.05 var(--display);
+    letter-spacing: -.01em;
+  }
+  h1 em { font-style: italic; color: var(--teal); }
+  .lede { margin: 4px 0 0; color: var(--ink-soft); max-width: 46ch; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mode {
+    font: 600 12px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase;
+    padding: 8px 12px; border-radius: 999px; background: rgba(15, 92, 85, .09); color: var(--teal-deep);
+    border: 1px solid rgba(15, 92, 85, .16);
+  }
+  .mode b { font-weight: 700; color: var(--ink); text-transform: none; letter-spacing: 0; }
+
+  /* Phone / chat */
+  .phone {
+    display: flex; flex-direction: column; min-height: 620px; max-height: calc(100vh - 170px);
+    background: #fffdf8; border-radius: calc(var(--radius) + 6px);
+    border: 1px solid #e3ddcf;
+    box-shadow: 0 1px 0 #fff inset, 0 30px 60px -36px rgba(27, 40, 39, .45), 0 8px 20px -14px rgba(27, 40, 39, .25);
+    overflow: hidden;
+  }
+  .chat-head {
+    display: flex; align-items: center; gap: 12px; padding: 16px 20px;
+    background: linear-gradient(180deg, #fffdf8, #f8f4eb); border-bottom: 1px solid #ece6d9;
+  }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: var(--paper);
+    display: grid; place-items: center; font: 600 16px var(--display);
+  }
+  .who { flex: 1; min-width: 0; }
+  .who strong { display: block; font-weight: 650; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-soft); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #2f9e7f; box-shadow: 0 0 0 0 rgba(47, 158, 127, .5); animation: pulse 2.4s infinite; }
+  .status.human .dot { background: var(--coral); animation: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(47, 158, 127, .45); } 70% { box-shadow: 0 0 0 8px rgba(47, 158, 127, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 158, 127, 0); } }
+  .ghost {
+    font: 600 13px var(--sans); color: var(--teal-deep); background: transparent; cursor: pointer;
+    border: 1px solid rgba(15, 92, 85, .3); border-radius: 999px; padding: 8px 14px;
+    transition: background .25s var(--ease-out), transform .25s var(--ease-out);
+  }
+  .ghost:hover { background: rgba(15, 92, 85, .08); }
+  .ghost:active { transform: scale(.97); }
+  .ghost:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+  .messages {
+    flex: 1; overflow-y: auto; padding: 22px 20px 12px; display: flex; flex-direction: column; gap: 10px;
+    scroll-behavior: smooth;
+    background-image: radial-gradient(rgba(15, 92, 85, .06) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .day { align-self: center; font-size: 12px; color: var(--ink-soft); background: var(--paper-2); padding: 4px 12px; border-radius: 999px; }
+  .empty { margin: auto; text-align: center; color: var(--ink-soft); max-width: 32ch; }
+  .empty p:first-child { font: italic 500 22px/1.25 var(--display); color: var(--ink); margin-bottom: 6px; }
+  .bubble {
+    max-width: min(78%, 440px); padding: 10px 14px 8px; border-radius: 18px; position: relative;
+    white-space: pre-wrap; word-wrap: break-word;
+    animation: pop .5s var(--ease-out) both;
+  }
+  .bubble time { display: block; text-align: right; font-size: 11px; margin-top: 2px; opacity: .72; }
+  .bubble.in { align-self: flex-end; background: var(--teal); color: #f7fbfa; border-bottom-right-radius: 6px; transform-origin: 100% 100%; }
+  .bubble.out { align-self: flex-start; background: #fff; border: 1px solid #ebe5d8; border-bottom-left-radius: 6px; transform-origin: 0 100%; box-shadow: 0 6px 14px -12px rgba(27, 40, 39, .5); }
+  .note { align-self: center; font-size: 12.5px; color: #7a3b2c; background: #fbe6df; border-radius: 10px; padding: 6px 12px; animation: pop .5s var(--ease-out) both; text-align: center; max-width: 90%; }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+  .typing { align-self: flex-start; display: none; gap: 5px; padding: 14px 16px; background: #fff; border: 1px solid #ebe5d8; border-radius: 18px; border-bottom-left-radius: 6px; }
+  .typing.on { display: inline-flex; animation: pop .4s var(--ease-out) both; }
+  .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-soft); animation: blink 1.2s infinite ease-in-out; }
+  .typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 0%, 80%, 100% { transform: translateY(0); opacity: .35; } 40% { transform: translateY(-4px); opacity: 1; } }
+
+  .chips { display: flex; gap: 8px; padding: 10px 16px 0; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .chips button {
+    flex: none; font: 500 13px var(--sans); color: var(--ink); background: var(--paper);
+    border: 1px solid #e2dbcc; border-radius: 999px; padding: 8px 13px; cursor: pointer;
+    transition: transform .3s var(--ease-out), background .3s var(--ease-out), border-color .3s;
+  }
+  .chips button:hover { background: #fff; border-color: var(--teal); transform: translateY(-2px); }
+  form.compose { display: flex; gap: 10px; padding: 12px 16px 16px; }
+  form.compose input {
+    flex: 1; min-width: 0; font: inherit; color: var(--ink); padding: 13px 16px; border-radius: 999px;
+    border: 1px solid #ddd5c5; background: #fff; transition: border-color .25s, box-shadow .25s;
+  }
+  form.compose input:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(15, 92, 85, .12); outline: none; }
+  .send {
+    width: 48px; height: 48px; flex: none; border: 0; border-radius: 50%; cursor: pointer; background: var(--teal); color: #fff;
+    display: grid; place-items: center; transition: transform .3s var(--ease-out), background .3s;
+  }
+  .send:hover { background: var(--teal-deep); transform: rotate(-12deg) scale(1.05); }
+  .send:disabled { opacity: .55; cursor: progress; transform: none; }
+  .send svg { width: 20px; height: 20px; }
+
+  /* Behind the scenes */
+  .backstage {
+    display: flex; flex-direction: column; min-height: 620px; max-height: calc(100vh - 170px);
+    background: linear-gradient(170deg, var(--night-2), var(--night)); color: var(--night-text);
+    border-radius: calc(var(--radius) + 6px); overflow: hidden;
+    box-shadow: 0 30px 60px -30px rgba(10, 20, 19, .7);
+  }
+  .bs-head { padding: 20px 22px 14px; border-bottom: 1px solid var(--night-line); }
+  .bs-head h2 { margin: 0; font: 500 22px/1.2 var(--display); color: #fff; }
+  .bs-head h2 em { color: var(--mint); }
+  .bs-head p { margin: 4px 0 0; color: var(--night-soft); font-size: 13.5px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--night-soft); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
+  .trace { flex: 1; overflow-y: auto; padding: 16px 22px 22px; list-style: none; margin: 0; position: relative; }
+  .trace li {
+    position: relative; padding: 0 0 14px 26px; animation: slide .6s var(--ease-out) both;
+  }
+  .trace li::before { content: ""; position: absolute; left: 4px; top: 6px; width: 9px; height: 9px; border-radius: 3px; background: var(--k, var(--night-soft)); box-shadow: 0 0 0 4px rgba(143, 216, 200, .08); }
+  .trace li::after { content: ""; position: absolute; left: 8px; top: 20px; bottom: 2px; width: 1px; background: var(--night-line); }
+  .trace li:last-child::after { display: none; }
+  .trace .k { font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--k); }
+  .trace .t { font-size: 11px; color: var(--night-soft); margin-left: 8px; }
+  .trace pre {
+    margin: 6px 0 0; font: 12.5px/1.55 var(--mono); color: var(--night-text); white-space: pre-wrap; word-break: break-word;
+    background: rgba(255, 255, 255, .035); border: 1px solid var(--night-line); border-radius: 10px; padding: 9px 11px;
+  }
+  .trace .msg { margin: 4px 0 0; color: var(--night-text); }
+  .kind-in { --k: #c9b6ff; } .kind-out { --k: var(--mint); } .kind-tool { --k: var(--sun); } .kind-result { --k: #f3d9a4; } .kind-event { --k: var(--coral); }
+  @keyframes slide { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .bs-empty { color: var(--night-soft); font-size: 14px; padding: 8px 0; }
+  .bs-foot { padding: 12px 22px 18px; border-top: 1px solid var(--night-line); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--night-soft); }
+  .bs-foot code { font: 12px var(--mono); color: var(--night-text); }
+  .release { color: var(--night); background: var(--mint); border: 0; font: 650 13px var(--sans); border-radius: 999px; padding: 9px 14px; cursor: pointer; transition: transform .25s var(--ease-out); }
+  .release:hover { transform: translateY(-1px); }
+  .release[hidden] { display: none; }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .phone, .backstage { min-height: 0; max-height: none; }
+    .phone { height: min(78vh, 720px); }
+    .backstage { height: 460px; }
+  }
+  @media (max-width: 480px) {
+    .shell { padding: 12px; }
+    .chat-head { padding: 12px 14px; }
+    .messages { padding: 16px 12px 8px; }
+    .bubble { max-width: 86%; }
+    .who .ghost-label { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M18 40a14 14 0 0 1 28 0" fill="none" stroke="#f4f1ea" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="4" fill="#f2c06b"/><g class="rays"><path d="M32 14v6M14 22l4 4M50 22l-4 4" stroke="#f2c06b" stroke-width="3.5" stroke-linecap="round"/></g></svg>
+      </div>
+      <div>
+        <h1>Clínica Aurora, <em>no WhatsApp</em></h1>
+        <p class="lede">Você é o paciente. Nos bastidores, cada passo que o assistente deu para responder.</p>
+      </div>
+    </div>
+    <div class="modes" id="modes" aria-label="Modo de execução"></div>
+  </header>
+
+  <section class="phone" aria-label="Conversa">
+    <div class="chat-head">
+      <div class="avatar" aria-hidden="true">A</div>
+      <div class="who">
+        <strong>Clínica Aurora</strong>
+        <span class="status" id="status"><span class="dot"></span><span id="status-text">assistente on-line</span></span>
+      </div>
+      <button class="ghost" id="reset" type="button" title="Começar com outro número">Nova conversa</button>
+    </div>
+    <div class="messages" id="messages" aria-live="polite">
+      <div class="empty" id="empty">
+        <p>Diga oi, ou peça um horário.</p>
+        <p>As sugestões abaixo cobrem agendar, escolher a hora e pedir uma pessoa.</p>
+      </div>
+      <div class="typing" id="typing" aria-label="digitando"><span></span><span></span><span></span></div>
+    </div>
+    <div class="chips" id="chips">
+      <button type="button">Oi! Queria marcar pilates amanhã</button>
+      <button type="button">10h</button>
+      <button type="button">Tem fisioterapia na sexta?</button>
+      <button type="button">Estou com dor no joelho</button>
+      <button type="button">Quero falar com um atendente</button>
+    </div>
+    <form class="compose" id="compose" autocomplete="off">
+      <label for="text" class="sr" style="position:absolute;left:-9999px">Mensagem</label>
+      <input id="text" name="text" placeholder="Escreva como um paciente escreveria…" maxlength="1000" required>
+      <button class="send" id="send" aria-label="Enviar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </section>
+
+  <section class="backstage" aria-label="Bastidores">
+    <div class="bs-head">
+      <h2>Bastidores, <em>passo a passo</em></h2>
+      <p>O que entrou pelo webhook, as ferramentas que o modelo chamou e o que voltou delas.</p>
+      <div class="legend">
+        <span><i style="background:#c9b6ff"></i>mensagem recebida</span>
+        <span><i style="background:#f2c06b"></i>ferramenta</span>
+        <span><i style="background:#8fd8c8"></i>resposta enviada</span>
+        <span><i style="background:#f19a83"></i>evento</span>
+      </div>
+    </div>
+    <ol class="trace" id="trace"><li class="bs-empty" style="padding-left:0;animation:none">Nada ainda. Mande a primeira mensagem.</li></ol>
+    <div class="bs-foot">
+      <span>Paciente <code id="phone"></code></span>
+      <button class="release" id="release" type="button" hidden>Devolver ao assistente</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const names = ["Ana Souza", "Bruno Lima", "Carla Mendes", "Diego Rocha", "Elisa Prado"];
+  let me = JSON.parse(sessionStorage.getItem("sim-me") || "null") || newPatient();
+  let lastId = 0;
+  let first = true;
+
+  function newPatient() {
+    const p = { from: "5516" + String(Math.floor(9e8 + Math.random() * 9e7)), name: names[Math.floor(Math.random() * names.length)] };
+    sessionStorage.setItem("sim-me", JSON.stringify(p));
+    return p;
+  }
+  const hhmm = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  function bubble(kind, text, at) {
+    $("empty")?.remove();
+    const el = document.createElement("div");
+    el.className = kind === "note" ? "note" : "bubble " + kind;
+    el.innerHTML = kind === "note" ? esc(text) : esc(text) + `<time>${hhmm(at)}</time>`;
+    $("messages").insertBefore(el, $("typing"));
+  }
+
+  function trace(e) {
+    const list = $("trace");
+    if (first) { list.innerHTML = ""; first = false; }
+    const result = e.kind === "tool" && e.text.startsWith("→");
+    const label = { in: "recebida", out: "enviada", event: "evento", tool: result ? "retorno" : "ferramenta" }[e.kind];
+    const li = document.createElement("li");
+    li.className = "kind-" + (result ? "result" : e.kind);
+    let body = e.text;
+    if (e.kind === "tool") {
+      const m = /^(\S+) (.*)$/.exec(e.text);
+      if (!result && m) { try { body = m[1] + "\n" + JSON.stringify(JSON.parse(m[2]), null, 2); } catch {} }
+      if (result) { try { body = JSON.stringify(JSON.parse(e.text.slice(2)), null, 2); } catch { body = e.text.slice(2); } }
+    }
+    li.innerHTML = `<span class="k">${label}</span><span class="t">${hhmm(e.at)}</span>` + (e.kind === "tool" ? `<pre>${esc(body)}</pre>` : `<p class="msg">${esc(body)}</p>`);
+    list.appendChild(li);
+    li.scrollIntoView({ block: "end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  function setHandoff(on) {
+    $("status").classList.toggle("human", on);
+    $("status-text").textContent = on ? "com a equipe da clínica" : "assistente on-line";
+    $("release").hidden = !on;
+  }
+
+  // one poll at a time, so the timer and a send never render the same entries twice
+  let pending = Promise.resolve();
+  const poll = () => (pending = pending.then(pollOnce, pollOnce));
+  async function pollOnce() {
+    const r = await fetch(`/simulator/messages?from=${me.from}&after=${lastId}`);
+    if (!r.ok) return;
+    const { entries, handoff } = await r.json();
+    for (const e of entries) {
+      lastId = e.id;
+      if (e.kind === "out") bubble("out", e.text, e.at);
+      if (e.kind === "event" && /handed|paused|not sent|error|released/.test(e.text)) bubble("note", noteText(e.text), e.at);
+      trace(e);
+    }
+    setHandoff(handoff);
+    const box = $("messages");
+    box.scrollTop = box.scrollHeight;
+  }
+  function noteText(t) {
+    if (t.startsWith("handed")) return "Conversa passada para a equipe";
+    if (t.startsWith("assistant paused")) return "Assistente pausado: uma pessoa está atendendo";
+    if (t.startsWith("released")) return "Assistente de volta na conversa";
+    return t;
+  }
+
+  async function send(text) {
+    text = text.trim();
+    if (!text) return;
+    bubble("in", text, new Date().toISOString());
+    $("text").value = "";
+    $("send").disabled = true;
+    $("typing").classList.add("on");
+    $("messages").scrollTop = $("messages").scrollHeight;
+    try {
+      await fetch("/simulator/messages", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...me, text }) });
+      // a beat so the reply does not land in the same frame as the question
+      await new Promise((r) => setTimeout(r, 350));
+      await poll();
+    } finally {
+      $("typing").classList.remove("on");
+      $("send").disabled = false;
+      $("text").focus();
+    }
+  }
+
+  $("compose").addEventListener("submit", (ev) => { ev.preventDefault(); send($("text").value); });
+  $("chips").addEventListener("click", (ev) => { if (ev.target.tagName === "BUTTON") send(ev.target.textContent); });
+  $("release").addEventListener("click", async () => {
+    await fetch("/simulator/release", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from: me.from }) });
+    poll();
+  });
+  $("reset").addEventListener("click", () => { me = newPatient(); location.reload(); });
+  $("phone").textContent = "+" + me.from;
+
+  fetch("/health").then((r) => r.json()).then((h) => {
+    $("modes").innerHTML = [["modelo", h.model], ["whatsapp", h.whatsapp], ["agenda", h.schedule]]
+      .map(([k, v]) => `<span class="mode">${k} <b>${esc(String(v))}</b></span>`).join("");
+  });
+  poll();
+  setInterval(poll, 2500);
+</script>
+</body>
+</html>
