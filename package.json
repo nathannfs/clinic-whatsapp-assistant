@@ -1,0 +1,26 @@
+{
+  "name": "clinic-whatsapp-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WhatsApp assistant for a clinic: official Cloud API webhook, Claude with tools to check slots and book, human handoff, and a mock mode that runs with no keys.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/main.ts",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/main.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.ts\"",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.3"
+  }
+}
