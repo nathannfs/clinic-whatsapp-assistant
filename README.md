@@ -147,3 +147,7 @@ test/                     node:test, no network
 - The queue lives in memory, so run one instance. More instances need a shared queue (Redis, a database table) and a shared store.
 - Outside the 24-hour window the assistant stays silent. Sending reminders would need approved message templates, which this project doesn't include.
 - Only text messages are understood. Audio, images and stickers arrive as a placeholder like `[audio message]`, and the assistant asks the patient to type.
+
+## License
+
+[MIT](LICENSE).

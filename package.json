@@ -2,6 +2,7 @@
   "name": "clinic-whatsapp-assistant",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "WhatsApp assistant for a clinic: official Cloud API webhook, Claude with tools to check slots and book, human handoff, and a mock mode that runs with no keys.",
   "engines": {
